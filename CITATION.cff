@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it using the metadata below."
+title: "Biohacker Wiki Evidence Dataset"
+type: dataset
+authors:
+  - name: "Biohacker Wiki"
+version: "1.0.0"
+date-released: "2026-11-28"
+license: CC-BY-4.0
+url: "https://biohackerwiki.com"
+repository-code: "https://github.com/shep-analytics/biohackerwiki-evidence-dataset"
+abstract: >-
+  A table of 24,048 rows (one row per topic x PubMed record; 23,165 unique
+  PMIDs) across 36 topics covering supplements, nootropics, lifestyle
+  protocols, sleep and circadian topics, prescription drugs and research
+  peptides, with publication years 1970-2026. Each row is a published human
+  study (randomized controlled trial, systematic review or meta-analysis, plus
+  prospective cohorts, non-randomized trials and uncontrolled human reports
+  for a few topics) with a 1-5 study-design score applied by a fixed script to
+  the PubMed record. The score describes how much weight the study design can
+  carry, not whether the result was positive. Data as of 2026-11-03. This is a
+  curated listing, not an exhaustive census of PubMed, and not medical advice.
+keywords:
+  - evidence
+  - PubMed
+  - randomized controlled trials
+  - meta-analysis
+  - systematic reviews
+  - study design
+  - dietary supplements
+  - nootropics
+  - open data

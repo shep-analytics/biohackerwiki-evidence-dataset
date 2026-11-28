@@ -1,0 +1,33 @@
+{
+  "upload_type": "dataset",
+  "title": "Biohacker Wiki Evidence Dataset",
+  "creators": [
+    {
+      "name": "Biohacker Wiki"
+    }
+  ],
+  "description": "<p>A table of 24,048 rows (one row per topic x PubMed record; 23,165 unique PMIDs) across 36 topics covering supplements, nootropics, lifestyle protocols, sleep and circadian topics, prescription drugs and research peptides, exported from the study lists on <a href=\"https://biohackerwiki.com\">Biohacker Wiki</a>. Each row is a published human study with a 1-5 study-design score applied by a fixed script to the PubMed record. The score describes how much weight the study design can carry, not whether the result was positive.</p><p>Data as of 2026-11-03. Abstracts are not included. This is a curated listing, not an exhaustive census of PubMed, and not medical advice.</p>",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "evidence",
+    "PubMed",
+    "randomized controlled trials",
+    "meta-analysis",
+    "systematic reviews",
+    "study design",
+    "dietary supplements",
+    "nootropics",
+    "open data"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://biohackerwiki.com",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "version": "1.0.0",
+  "publication_date": "2026-11-28",
+  "language": "eng"
+}
