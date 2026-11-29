@@ -202,3 +202,81 @@ pmid,old_n,new_n,old_score,new_score,basis
 3312133,15,,3,3,no n stated
 27217217,3,700,2,4,"abstract states 700 participants; the old extractor read a dose, duration or other number"
 12424162,14,8070,2,4,"abstract states 8070 participants; the old extractor read a dose, duration or other number"
+30415629,25871,25871,5,5,"A total of 25,871 participants underwent randomization (VITAL); v1.1.0 review: trial_n v4 took the 5106 black participants subgroup"
+27506222,1398,1398,5,5,"trial involving 1,398 adults randomized 3:1 (ADJUNCT ONE); v1.1.0 review: trial_n v4 returned blank"
+24573661,3541,3541,4,4,3541 patients aged 55 to 80 years (PREDIMED subgroup analysis); v1.1.0 review: trial_n v4 returned blank
+33951361,195,195,4,4,"After the 8-week low-calorie diet, 195 participants ... were randomly assigned; v1.1.0 review: trial_n v4 returned blank"
+10545590,167,167,4,4,v1.1.0 review round 1: blind annotation of the abstract + adjudication; trial_n v4 gave 119
+10656230,2,,2,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 89
+11161546,20,,2,2,v1.1.0 review round 2: blind annotation of the abstract + adjudication; trial_n v4 gave 14
+12838195,20,649,3,5,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+14535967,12,390,3,5,v1.1.0 review round 1: blind annotation of the abstract + adjudication; trial_n v4 gave 745
+15220671,,70,3,4,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+15263100,8,,2,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 5
+16801182,20,20,3,3,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 1570
+1713091,13,,3,3,v1.1.0 review round 1: blind annotation of the abstract + adjudication; trial_n v4 gave 13
+17224859,417,276,5,5,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 417
+17718786,15,,3,3,v1.1.0 review round 1: blind annotation of the abstract + adjudication; trial_n v4 gave 5
+18595990,54,107,4,4,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+18763686,17,,2,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 21
+18827045,477,477,5,5,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+19515413,233,,4,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 2
+19843681,776,67412,4,4,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 776
+20417856,225,,4,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 7
+20931060,,,2,2,v1.1.0 review round 1: blind annotation of the abstract + adjudication; trial_n v4 gave 6
+21309842,658,,4,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 658
+21540583,20,,3,3,v1.1.0 review round 2: blind annotation of the abstract + adjudication; trial_n v4 gave 22
+24216543,30,,4,3,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 115
+24285581,175,175,3,3,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 164
+24448650,9,,2,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 3
+24732629,1731,,4,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 250
+25135598,4,12,1,1,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 5
+25516139,161,322,4,5,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 152
+25690866,1,,2,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 100
+25981347,20,,2,2,v1.1.0 review round 1: blind annotation of the abstract + adjudication; trial_n v4 gave 7
+26194691,,90,2,3,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+26608256,2013,,5,3,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 23
+26704762,3,,3,3,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 60
+26784651,1973,,4,2,v1.1.0 review round 2: blind annotation of the abstract + adjudication; trial_n v4 gave 5107
+26840505,22,,2,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 10
+27242121,224,55,5,4,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 224
+27356547,78,178,4,4,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 183
+27541690,2009,3614,4,4,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 3482
+28230732,21,,3,3,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 50
+28941998,26,26,3,3,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+29195133,12,,1,1,v1.1.0 review round 2: blind annotation of the abstract + adjudication; trial_n v4 gave 9
+29198295,,44,2,3,v1.1.0 review round 1: blind annotation of the abstract + adjudication; trial_n v4 gave 37
+29542862,59,,3,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 65
+29663011,273,,4,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 251
+30107043,52,102,4,4,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 101
+30768195,1147,670,4,4,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 224
+32506882,3,,1,1,v1.1.0 review round 1: blind annotation of the abstract + adjudication; trial_n v4 gave 94
+32507538,21,,2,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 23
+32621874,3,4000,3,5,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 6250
+33244404,2064,2064,4,4,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 1572
+33710263,560,1170,5,5,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+33755728,535,803,5,5,v1.1.0 review round 1: blind annotation of the abstract + adjudication; trial_n v4 gave 902
+34024504,30,26,3,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 22
+34514682,2117,,5,3,v1.1.0 review round 2: blind annotation of the abstract + adjudication; trial_n v4 gave 803
+34719399,216,175,5,4,v1.1.0 review round 1: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+35089960,58,58,4,4,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 487
+35639792,1207,254,4,4,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 127
+36239695,42,42,3,3,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+36256926,9332,9332,5,5,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+36615837,199,,3,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 255
+37302449,7,,3,3,v1.1.0 review round 2: blind annotation of the abstract + adjudication; trial_n v4 gave 42
+37385279,936,1606,5,5,v1.1.0 review round 1: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+37579643,2,106,2,3,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+37890716,19,41,2,3,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+37918675,41,41,3,3,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 143
+38097011,540,540,4,4,v1.1.0 review round 1: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+38980809,28,28,2,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+39222642,22,3743,3,5,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 4
+39800236,2259,71,3,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 3
+42295772,1999,1173,5,5,v1.1.0 review round 2: blind annotation of the abstract + adjudication; trial_n v4 gave 3234
+7702027,260,,4,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 260
+8250678,12,,2,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 30
+8981333,143,,3,2,v1.1.0 review round 3: blind annotation of the abstract + adjudication; trial_n v4 gave 143
+9070556,13,,3,3,v1.1.0 review round 1: blind annotation of the abstract + adjudication; trial_n v4 gave 13
+9684909,11,26,3,3,v1.1.0 review round 2: blind annotation of the abstract + adjudication; trial_n v4 gave blank
+9742977,411,,4,2,v1.1.0 review round 2: blind annotation of the abstract + adjudication; trial_n v4 gave 4075

@@ -2,9 +2,9 @@
 
 A table of 24,048 published human studies across 36 health topics, each with a 1-5 study-design score, exported from the study lists on [Biohacker Wiki](https://biohackerwiki.com).
 
-- Version: 1.0.1
+- Version: 1.1.0
 - Data as of: 2026-11-03
-- Released: 2026-11-28 (v1.0.0). Corrected: 2026-11-29 (v1.0.1).
+- Released: 2026-11-28 (v1.0.0). Corrected: 2026-11-29 (v1.0.1). Participant counts re-extracted: 2026-11-29 (v1.1.0).
 - DOI: assigned on Zenodo release. The DOI badge will be added here once it is minted.
 
 ## Contents
@@ -14,9 +14,11 @@ A table of 24,048 published human studies across 36 health topics, each with a 1
 | `studies.csv` | One row per topic x PubMed record: 24,048 rows, 23,165 unique PMIDs. |
 | `studies.json` | The same rows as `studies.csv`. `year`, `score`, `n` and `studies_pooled` are numbers, and missing values are `null`. The rows sit under the `rows` key, next to `dataset`, `version` and `data_as_of`. |
 | `topics.csv` | One row per topic (36 rows): `topic`, `category`, `biohackerwiki_page`, `biohackerwiki_studies_page`, `pubmed_records_found`, `records_listed`. |
-| `build_dataset.py` | The script that produced these files from the wiki's internal table. It is included to show exactly what was done; it reads the internal table, which is not in this repository, so it does not run from a fresh clone. From v1.0.1 it also checks every RCT row listed in `n_corrections.csv` and stops with an error if the built `n` disagrees. |
-| `trial_n.py` | The extractor that reads a trial's total participant count from its abstract, used upstream from v1.0.1. When unsure it returns no value rather than guessing. |
-| `n_corrections.csv` | The 203 PMIDs whose `n` was corrected in v1.0.1: `pmid`, `old_n`, `new_n` (blank when the abstract states no participant total), `old_score`, `new_score`, `basis` (what the abstract says and what had been misread). A PMID listed under several topics has one line; its score change is the same in every topic. |
+| `build_dataset.py` | The script that produced these files from the wiki's internal table. It is included to show exactly what was done; it reads the internal table, which is not in this repository, so it does not run from a fresh clone. It checks every RCT row listed in `n_corrections.csv` and stops with an error if the built `n` disagrees. |
+| `trial_n.py` | The extractor (v4) that reads a trial's total participant count from its abstract; it set `n` for every RCT row not listed in `n_corrections.csv` in v1.1.0. When unsure it returns no value rather than guessing. Its docstring lists every rule. |
+| `n_corrections.csv` | The 281 PMIDs (293 rows) whose `n` was set by hand and overrides the extractor: 203 corrected in v1.0.1 and 78 added in v1.1.0. Columns: `pmid`, `old_n` (the v1.0.0 value), `new_n` (blank when the abstract states no participant total), `old_score` (v1.0.0), `new_score` (current), `basis` (what the abstract says and what had been misread). A PMID listed under several topics has one line; its scores are the same in every topic. Some v1.1.0 lines confirm the v1.0.0 value (`old_n` = `new_n`) where the new extractor was wrong. |
+| `changes_v1.1.0.csv` | Every row whose `n` changed between v1.0.1 and v1.1.0 (8,314 rows): `topic`, `pmid`, `first_author`, `year`, `old_n`, `new_n`, `old_score`, `new_score`, `old_reason`, `new_reason`, `source` (`trial_n_v4` or `n_corrections`). |
+| `review/` | How the v1.1.0 `n` values were checked: `REVIEW.md` (procedure, error rates by round and type, decision) and the three review samples `round1_sample.csv` to `round3_sample.csv` (400 PMIDs each, with the v1.0.0 value, the extractor's value and the adjudicated value). |
 
 The 36 topics cover supplements, nootropics, lifestyle protocols, sleep and circadian topics, prescription drugs and research peptides. Publication years run from 1970 to 2026.
 
@@ -35,13 +37,33 @@ Rows by score:
 
 | Score | Rows |
 | --- | ---: |
-| 1 | 825 |
-| 2 | 4,424 |
-| 3 | 8,184 |
-| 4 | 7,413 |
-| 5 | 3,202 |
+| 1 | 697 |
+| 2 | 3,486 |
+| 3 | 7,987 |
+| 4 | 8,502 |
+| 5 | 3,376 |
 
 ## Changelog
+
+### 1.1.0 (2026-11-29)
+
+What changed. The participant count `n` of every RCT row with an abstract was re-extracted from that abstract with a new extractor, `trial_n.py` v4, after a measured review. Hand-curated values in `n_corrections.csv` still override the extractor: the 203 PMIDs corrected in v1.0.1 plus 78 added in this release. 8,314 rows changed (8,035 PMIDs, 35 topics, all RCTs): 8,249 through the extractor and 65 through `n_corrections.csv`. `n` was filled on 3,004 rows that had none, blanked on 1,418 rows where the extractor found no single participant total, and changed to a different number on 3,892 rows. The score changed on 4,404 of these rows (3,491 up, 913 down), with `score_reason` changing with it. RCT rows with a blank `n` fell from 4,522 to 2,936. Every changed row, with old and new `n`, score and `score_reason`, is in `changes_v1.1.0.csv`.
+
+Why. The v1.0.1 audit showed the v1.0.0 extractor often took a per-arm count, a dose, a duration or a source cohort as `n`, and missed spelled-out totals ("Forty-eight patients"). The review below estimates that about 59% of the RCT rows outside `n_corrections.csv` had a wrong `n` in v1.0.0 and v1.0.1.
+
+How it was checked. Every RCT row where the new extractor and v1.0.0 disagree was sorted into 9 types. In each of three rounds, 340 disagreeing PMIDs (at least 25 per type where available) and 60 agreeing PMIDs were drawn at random. Their `n` was recorded blind from the title and abstract alone, and every case where that differed from the extractor or was uncertain was adjudicated by hand, plus a random 10% audit of the rest. Rounds 1 and 2 drove fixes to the extractor; round 3 used fresh PMIDs, measured the frozen v4 and was not used for tuning. Round 3 results:
+
+- On the 8,321 disagreeing rows, v4 is wrong on 8.1% (95% CI 5.7-11.5%) and v1.0.0 on 97.6% (95.3-98.8%).
+- On the 7,143 rows where both agree, both are wrong on 13.3% (6.9-24.2%). These rows kept their value unless the PMID was added to `n_corrections.csv`.
+- Combining both, the estimated share of wrong `n` among non-curated RCT rows falls from 58.7% (v1.0.0 and v1.0.1) to 10.5% (v1.1.0).
+- The pre-set target, an upper 95% bound of at most 5% on the disagreeing rows, was not met (11.5%). v4 was released anyway because its error is far below the old extractor's overall and it is right at least as often as v1.0.0 in every one of the 9 types.
+- v4 is weakest where it reports a smaller number than v1.0.0 (48% wrong) or a larger one where v1.0.0 had not taken an "n =" value (31%), typically by taking a per-arm, subgroup, event or parent-trial count; and where it leaves `n` blank although the abstract gives an "n =" total (15%).
+
+The 75 sampled PMIDs whose adjudicated value differed from v4, and 3 well-known trials where v4 was wrong and the v1.0.0 value was right, were added to `n_corrections.csv`. Procedure, per-type tables for all rounds and the three samples are in `review/`.
+
+How the values are kept. The wiki build now stores the reviewed `n` of every PMID and reuses it, so a rebuild cannot silently shift a value; `trial_n.py` runs only for PMIDs not yet reviewed, and `n_corrections.csv` is applied last. `build_dataset.py` still fails if a row listed in `n_corrections.csv` disagrees.
+
+What did not change. Rows (24,048), unique PMIDs (23,165), `design` and the design counts, `studies_pooled`, every non-RCT row, and every other column. The `Rows by score` and topic example tables above are recomputed from the v1.1.0 data.
 
 ### 1.0.1 (2026-11-29)
 
@@ -49,11 +71,11 @@ What was wrong. In v1.0.0 the extractor that reads `n` from trial abstracts some
 
 How it was found. Auditor QA reported PMID 37543151. We then audited 431 RCT PMIDs whose `n` was a round number (a multiple of 50, 100 or more), or appeared in the abstract only next to a unit (mg, IU, g, weeks, years and similar), or did not appear in the abstract at all. Every one of those abstracts was re-read from a fresh PubMed download on 2026-11-29.
 
-What changed. 203 PMIDs (211 rows, all RCTs) have a corrected `n`. The score changed on 143 of those rows (78 up, 65 down) and the `score_reason` code changed with it. On 80 PMIDs (82 rows) the abstract states no participant total, so `n` is now blank (scored `-n?`) rather than guessed. The `Rows by score` and topic example tables above are recomputed from the corrected data.
+What changed. 203 PMIDs (211 rows, all RCTs) have a corrected `n`. The score changed on 143 of those rows (78 up, 65 down) and the `score_reason` code changed with it. On 80 PMIDs (82 rows) the abstract states no participant total, so `n` is now blank (scored `-n?`) rather than guessed. The `Rows by score` and topic example tables were recomputed from the corrected data at the time; they now show v1.1.0.
 
 What did not change. `design`, `studies_pooled` and every other column, the number of rows (24,048) and unique PMIDs (23,165), and the design counts.
 
-How the fix is kept. `trial_n.py` is the corrected extractor now used upstream, and `n_corrections.csv` lists every correction with the reason. `build_dataset.py` checks each listed RCT row against `n_corrections.csv` and fails if a rebuild disagrees, so the old errors cannot come back unnoticed. `n` outside these 203 PMIDs has not been re-checked row by row; see Limitations.
+How the fix is kept. `trial_n.py` (v2 at the time, replaced by v4 in v1.1.0) was the corrected extractor, and `n_corrections.csv` lists every correction with the reason. `build_dataset.py` checks each listed RCT row against `n_corrections.csv` and fails if a rebuild disagrees, so the old errors cannot come back unnoticed. `n` outside these 203 PMIDs was not re-checked in v1.0.1; v1.1.0 re-extracted it and measured its accuracy.
 
 Corrected PMIDs (a PMID listed under several topics has the same change in each):
 
@@ -322,7 +344,7 @@ A PMID listed under two topics appears as two rows. To count papers instead of l
 | `year` | Publication year. |
 | `journal` | Journal, as the PubMed abbreviation. |
 | `design` | One of `RCT`, `Meta-analysis`, `Systematic review`, `Cohort`, `Non-randomized trial`, `Uncontrolled human study`. |
-| `n` | Number of participants stated in the abstract (total randomized or enrolled where the abstract gives it). Blank when the abstract states no participant total. Never computed by summing arms. For reviews it is the total pooled participants when stated. |
+| `n` | Number of participants stated in the abstract. For trials: the total randomized or enrolled in this trial or report if stated, otherwise the stated overall participant count (completers or analysed included). Blank when the abstract gives only per-arm or subgroup counts, only a planned size, several separate trials without a combined total, or no count. Never computed by summing arms. RCT values come from `trial_n.py` unless the PMID is in `n_corrections.csv`. For reviews it is the total pooled participants when stated. |
 | `studies_pooled` | Number of studies pooled, parsed from the abstract. Mostly filled for meta-analyses. Blank when not stated or implausible. |
 | `score` | Study-design score, 1 to 5. |
 | `score_reason` | Code string showing how the score was reached, for example `RCT +blind +n200`. |
@@ -394,23 +416,23 @@ Among topics with at least 100 rows, the five highest and five lowest shares are
 
 | Topic | Rows | % scored 4-5 | Mean score |
 | --- | ---: | ---: | ---: |
-| semaglutide | 366 | 66.4 | 3.94 |
-| vitamin-d | 1,777 | 64.2 | 3.78 |
-| liraglutide | 727 | 55.0 | 3.59 |
-| zinc | 720 | 54.9 | 3.61 |
-| probiotics | 3,524 | 54.5 | 3.56 |
+| semaglutide | 366 | 69.7 | 4.00 |
+| vitamin-d | 1,777 | 67.1 | 3.85 |
+| curcumin | 653 | 62.3 | 3.60 |
+| zinc | 720 | 61.8 | 3.72 |
+| probiotics | 3,524 | 61.7 | 3.67 |
 | ... | | | |
-| red-meat | 509 | 18.7 | 2.68 |
-| creatine | 479 | 17.7 | 3.03 |
-| heart-rate-variability-biofeedback | 142 | 16.9 | 2.56 |
-| grip-strength-training | 122 | 12.3 | 2.43 |
-| cold-water-immersion | 187 | 10.7 | 2.15 |
+| high-intensity-interval-training | 1,112 | 23.3 | 2.80 |
+| heart-rate-variability-biofeedback | 142 | 19.7 | 2.69 |
+| red-meat | 509 | 18.5 | 2.71 |
+| grip-strength-training | 122 | 14.8 | 2.68 |
+| cold-water-immersion | 187 | 11.8 | 2.26 |
 
 This table measures how strong the study designs are among what the wiki lists for each topic. It does not measure how well a supplement, drug or practice works. A topic can rank low here and still have consistent findings, or rank high and have mostly null results. Listing filters also differ by topic, so compare with care.
 
 ## Limitations
 
-- `n` is read from abstracts by pattern matching. v1.0.0 had errors where a dose, duration, age or similar number was read as `n`. v1.0.1 corrects the 203 PMIDs that an audit flagged (round numbers, or numbers that appear only next to units). The `n` column has not been audited row by row beyond that, and an automated check suggests more rows may differ with a stricter extractor, so treat `n` as approximate and follow `pubmed_url` for the abstract.
+- `n` for RCTs is read from abstracts by pattern matching, and its accuracy is now measured (see `review/`). Among the rows re-extracted in v1.1.0, about 8% of values are estimated to be wrong; among the RCT rows whose value did not change, about 13%. Errors concentrate where the extractor took a per-arm, subgroup, event or parent-trial count, or left `n` blank although the abstract states an "n =" total. The 281 PMIDs in `n_corrections.csv` were checked by hand and are reliable. Treat other values as approximate and follow `pubmed_url` for the abstract.
 - `studies_pooled` is also parsed from abstract text by pattern matching and can be wrong.
 - 733 implausible `studies_pooled` values were blanked before release. One known error was corrected: PMID 40056718 (Bulman 2025) now shows 18 studies pooled.
 - The same PMID appears once per topic it is listed under, so there are 24,048 rows but 23,165 unique PMIDs.
@@ -430,7 +452,7 @@ The data files (`studies.csv`, `studies.json`, `topics.csv`) are released under 
 
 Suggested citation:
 
-> Biohacker Wiki (2026). Biohacker Wiki Evidence Dataset (v1.0.0) [Data set]. https://biohackerwiki.com
+> Biohacker Wiki (2026). Biohacker Wiki Evidence Dataset (v1.1.0) [Data set]. https://biohackerwiki.com
 
 Machine-readable citation metadata is in `CITATION.cff`.
 
