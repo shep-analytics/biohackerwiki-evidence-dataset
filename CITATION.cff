@@ -4,8 +4,8 @@ title: "Biohacker Wiki Evidence Dataset"
 type: dataset
 authors:
   - name: "Biohacker Wiki"
-version: "1.0.0"
-date-released: "2026-11-28"
+version: "1.0.1"
+date-released: "2026-11-29"
 license: CC-BY-4.0
 url: "https://biohackerwiki.com"
 repository-code: "https://github.com/shep-analytics/biohackerwiki-evidence-dataset"

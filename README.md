@@ -2,9 +2,9 @@
 
 A table of 24,048 published human studies across 36 health topics, each with a 1-5 study-design score, exported from the study lists on [Biohacker Wiki](https://biohackerwiki.com).
 
-- Version: 1.0.0
+- Version: 1.0.1
 - Data as of: 2026-11-03
-- Released: 2026-11-28
+- Released: 2026-11-28 (v1.0.0). Corrected: 2026-11-29 (v1.0.1).
 - DOI: assigned on Zenodo release. The DOI badge will be added here once it is minted.
 
 ## Contents
@@ -14,7 +14,9 @@ A table of 24,048 published human studies across 36 health topics, each with a 1
 | `studies.csv` | One row per topic x PubMed record: 24,048 rows, 23,165 unique PMIDs. |
 | `studies.json` | The same rows as `studies.csv`. `year`, `score`, `n` and `studies_pooled` are numbers, and missing values are `null`. The rows sit under the `rows` key, next to `dataset`, `version` and `data_as_of`. |
 | `topics.csv` | One row per topic (36 rows): `topic`, `category`, `biohackerwiki_page`, `biohackerwiki_studies_page`, `pubmed_records_found`, `records_listed`. |
-| `build_dataset.py` | The script that produced these files from the wiki's internal table. It is included to show exactly what was done; it reads the internal table, which is not in this repository, so it does not run from a fresh clone. |
+| `build_dataset.py` | The script that produced these files from the wiki's internal table. It is included to show exactly what was done; it reads the internal table, which is not in this repository, so it does not run from a fresh clone. From v1.0.1 it also checks every RCT row listed in `n_corrections.csv` and stops with an error if the built `n` disagrees. |
+| `trial_n.py` | The extractor that reads a trial's total participant count from its abstract, used upstream from v1.0.1. When unsure it returns no value rather than guessing. |
+| `n_corrections.csv` | The 203 PMIDs whose `n` was corrected in v1.0.1: `pmid`, `old_n`, `new_n` (blank when the abstract states no participant total), `old_score`, `new_score`, `basis` (what the abstract says and what had been misread). A PMID listed under several topics has one line; its score change is the same in every topic. |
 
 The 36 topics cover supplements, nootropics, lifestyle protocols, sleep and circadian topics, prescription drugs and research peptides. Publication years run from 1970 to 2026.
 
@@ -34,10 +36,236 @@ Rows by score:
 | Score | Rows |
 | --- | ---: |
 | 1 | 825 |
-| 2 | 4,428 |
-| 3 | 8,171 |
-| 4 | 7,422 |
+| 2 | 4,424 |
+| 3 | 8,184 |
+| 4 | 7,413 |
 | 5 | 3,202 |
+
+## Changelog
+
+### 1.0.1 (2026-11-29)
+
+What was wrong. In v1.0.0 the extractor that reads `n` from trial abstracts sometimes took a dose label, a duration, an age, an event count, the size of a source cohort, a per-arm count or a planned sample size as the number of participants. For example, PMID 37543151 (Punukollu 2024) had `n` = 500, a dose label, instead of the 48 participants the abstract reports, so it was scored 5 (`RCT +blind +n200`) instead of 4 (`RCT +blind`).
+
+How it was found. Auditor QA reported PMID 37543151. We then audited 431 RCT PMIDs whose `n` was a round number (a multiple of 50, 100 or more), or appeared in the abstract only next to a unit (mg, IU, g, weeks, years and similar), or did not appear in the abstract at all. Every one of those abstracts was re-read from a fresh PubMed download on 2026-11-29.
+
+What changed. 203 PMIDs (211 rows, all RCTs) have a corrected `n`. The score changed on 143 of those rows (78 up, 65 down) and the `score_reason` code changed with it. On 80 PMIDs (82 rows) the abstract states no participant total, so `n` is now blank (scored `-n?`) rather than guessed. The `Rows by score` and topic example tables above are recomputed from the corrected data.
+
+What did not change. `design`, `studies_pooled` and every other column, the number of rows (24,048) and unique PMIDs (23,165), and the design counts.
+
+How the fix is kept. `trial_n.py` is the corrected extractor now used upstream, and `n_corrections.csv` lists every correction with the reason. `build_dataset.py` checks each listed RCT row against `n_corrections.csv` and fails if a rebuild disagrees, so the old errors cannot come back unnoticed. `n` outside these 203 PMIDs has not been re-checked row by row; see Limitations.
+
+Corrected PMIDs (a PMID listed under several topics has the same change in each):
+
+| PMID | First author and year | Topic(s) | Old n | New n | Old score | New score |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 1413136 | Marckmann 1992 | omega-3-fatty-acids | 55 | 9 | 3 | 2 |
+| 1936485 | Fontbonne 1991 | metformin | 95 | not reported | 4 | 3 |
+| 3312133 | Katz 1987 | zinc | 15 | not reported | 3 | 3 |
+| 7492867 | Riis 1995 | menopausal-hormone-therapy | 24 | not reported | 3 | 3 |
+| 7675045 | Janatuinen 1995 | gluten-free-diet | 6 | not reported | 2 | 2 |
+| 7712526 | Weber 1995 | creatine | 8 | 50 | 2 | 3 |
+| 7772012 | Nand 1995 | menopausal-hormone-therapy | 6 | 32 | 1 | 2 |
+| 8133793 | Adami 1993 | menopausal-hormone-therapy | 3 | 81 | 2 | 3 |
+| 8538478 | Studd 1995 | menopausal-hormone-therapy | 12 | 214 | 2 | 4 |
+| 8844631 | Hilditch 1996 | menopausal-hormone-therapy | 7 | 74 | 3 | 4 |
+| 8933125 | Agren 1996 | omega-3-fatty-acids | 15 | 59 | 2 | 3 |
+| 9166392 | Komulainen 1997 | menopausal-hormone-therapy, vitamin-d | 13100 | 464 | 5 | 5 |
+| 9283055 | Kornhauser 1997 | menopausal-hormone-therapy | 90 | 55 | 4 | 4 |
+| 9692075 | Tuppurainen 1998 | menopausal-hormone-therapy, vitamin-d | 13100 | 60 | 4 | 3 |
+| 9932142 | Kruger 1998 | omega-3-fatty-acids | 18 | 65 | 2 | 3 |
+| 10022414 | Komulainen 1999 | menopausal-hormone-therapy, vitamin-d | 13100 | 464 | 5 | 5 |
+| 10091204 | Komulainen 1998 | menopausal-hormone-therapy | 13100 | 464 | 5 | 5 |
+| 10213296 | Wauben 1999 | zinc | 35 | not reported | 3 | 2 |
+| 10449693 | Cushman 1999 | menopausal-hormone-therapy | 36 | 365 | 4 | 5 |
+| 10477361 | Leenders 1999 | creatine | 2 | not reported | 3 | 3 |
+| 10655965 | Wensing 1999 | omega-3-fatty-acids | 3 | not reported | 2 | 2 |
+| 10687880 | Heikkinen 2000 | menopausal-hormone-therapy | 13100 | 464 | 4 | 4 |
+| 10882149 | Adami 2000 | menopausal-hormone-therapy | 3 | 107 | 3 | 4 |
+| 10999778 | Peacock 2000 | vitamin-d | 4 | not reported | 3 | 3 |
+| 11011847 | Willems 2000 | vitamin-b12 | 600 | not reported | 5 | 3 |
+| 11153584 | Nagakura 2000 | omega-3-fatty-acids | 10 | 29 | 2 | 2 |
+| 11282797 | Hartman 2001 | vitamin-b12 | 300 | not reported | 4 | 2 |
+| 11297958 | Kalliomäki 2001 | probiotics | 6 | not reported | 3 | 3 |
+| 11306204 | Nappi 2001 | menopausal-hormone-therapy | 7 | 50 | 2 | 3 |
+| 11837985 | Marchioli 2001 | omega-3-fatty-acids | 1000 | not reported | 4 | 2 |
+| 11924873 | Puri 2002 | omega-3-fatty-acids | 6 | 7 | 2 | 2 |
+| 12150179 | Rosenfeldt 2002 | probiotics | 76 | not reported | 3 | 2 |
+| 12185153 | Wade 2002 | vitamin-b12 | 24 | 138 | 3 | 4 |
+| 12197367 | Huber 2002 | menopausal-hormone-therapy | 250 | 501 | 5 | 5 |
+| 12424162 | Baqui 2002 | zinc | 14 | 8070 | 2 | 4 |
+| 12521404 | Oncken 2002 | menopausal-hormone-therapy | 6 | 66 | 2 | 3 |
+| 12570928 | Farag 2003 | menopausal-hormone-therapy | 3 | 39 | 3 | 4 |
+| 12648884 | Haines 2003 | menopausal-hormone-therapy | 2 | 152 | 3 | 4 |
+| 14506619 | Brilla 2003 | creatine | 2 | 35 | 3 | 4 |
+| 14564313 | Yokoyama 2003 | omega-3-fatty-acids | 15000 | not reported | 4 | 2 |
+| 14624050 | Grundt 2003 | omega-3-fatty-acids | 150 | 300 | 3 | 4 |
+| 14725411 | Makonnen 2003 | zinc | 150 | 300 | 4 | 5 |
+| 14725412 | Makonnen 2003 | zinc | 150 | 300 | 4 | 5 |
+| 15302013 | Tavazzi 2004 | omega-3-fatty-acids | 7000 | 4624 | 5 | 5 |
+| 15302228 | Mulchahey 2004 | melatonin | 100 | not reported | 4 | 3 |
+| 15456517 | Besselink 2004 | probiotics | 200 | not reported | 4 | 2 |
+| 15520759 | Rosenfeldt 2004 | probiotics | 6 | 41 | 3 | 4 |
+| 15840110 | Ormerod 2005 | rapamycin | 6 | 24 | 2 | 2 |
+| 16030435 | Mahabir 2005 | menopausal-hormone-therapy | 8 | not reported | 2 | 2 |
+| 16354711 | Boran 2006 | zinc | 150 | not reported | 4 | 3 |
+| 16472976 | Biolo 2006 | glutamine | 3 | not reported | 1 | 1 |
+| 16670647 | Weiss 2006 | melatonin | 60 | 27 | 4 | 3 |
+| 16741212 | Nemets 2006 | omega-3-fatty-acids | 16 | 28 | 2 | 2 |
+| 16894336 | Nappi 2006 | menopausal-hormone-therapy | 7 | 40 | 2 | 3 |
+| 16982486 | Kurugöl 2006 | zinc | 100 | 200 | 4 | 5 |
+| 16996154 | Waligora-Dupriet 2007 | prebiotics | 19 | not reported | 3 | 3 |
+| 17130579 | Ljungberg 2006 | probiotics | 200 | not reported | 3 | 1 |
+| 17158003 | Eviö 2007 | menopausal-hormone-therapy | 4200 | 2181 | 4 | 4 |
+| 17364275 | Carlsen 2007 | metformin, vitamin-b12 | 16 | not reported | 3 | 3 |
+| 17615904 | Sazawal 2007 | zinc | 200 | not reported | 5 | 3 |
+| 18460663 | Albert 2008 | vitamin-b12 | 150 | 5442 | 4 | 5 |
+| 18477013 | Huurre 2008 | probiotics | 12 | 171 | 3 | 4 |
+| 18544469 | Roser 2008 | cbd | 300 | 20 | 4 | 2 |
+| 18557664 | Ford 2008 | vitamin-b12 | 150 | 299 | 4 | 5 |
+| 19153374 | Viswanathan 2009 | vitamin-b12 | 150 | not reported | 4 | 3 |
+| 19249410 | Macchia 2009 | omega-3-fatty-acids | 1400 | not reported | 5 | 3 |
+| 19291931 | Campbell 2009 | menopausal-hormone-therapy | 750 | 50 | 4 | 3 |
+| 19423946 | Matsuzaki 2009 | omega-3-fatty-acids | 1050 | not reported | 4 | 2 |
+| 19664302 | Sjoberg 2010 | omega-3-fatty-acids | 12 | 67 | 2 | 3 |
+| 19668346 | Miller 2009 | menopausal-hormone-therapy | 3 | not reported | 2 | 2 |
+| 19873688 | Sullivan 2009 | liraglutide | 5000 | 746 | 4 | 4 |
+| 20096138 | Ford 2010 | vitamin-b12 | 300 | not reported | 5 | 3 |
+| 20230914 | Levis 2010 | menopausal-hormone-therapy | 5 | 283 | 3 | 5 |
+| 20386343 | Nielsen 2010 | menopausal-hormone-therapy | 2 | not reported | 3 | 3 |
+| 20443014 | Coksuer 2011 | menopausal-hormone-therapy | 6 | 32 | 2 | 3 |
+| 20571774 | González-Bofill 2011 | menopausal-hormone-therapy | 10 | 1717 | 2 | 4 |
+| 20578532 | Rampengan 2010 | probiotics | 12 | 43 | 2 | 3 |
+| 20807460 | McAfee 2011 | red-meat | 4 | not reported | 3 | 3 |
+| 20883985 | Ibáñez 2011 | metformin | 2 | 38 | 2 | 3 |
+| 20964865 | Miller 2010 | omega-3-fatty-acids | 150 | not reported | 4 | 3 |
+| 21147706 | Khadilkar 2010 | vitamin-d | 2 | 50 | 2 | 3 |
+| 21504972 | Guillemard 2010 | probiotics | 500 | not reported | 5 | 3 |
+| 21530211 | Maaløe 2011 | omega-3-fatty-acids | 8 | 56 | 2 | 3 |
+| 21587143 | Cassani 2011 | probiotics | 5 | 40 | 1 | 2 |
+| 21816056 | Garland 2011 | probiotics | 1100 | not reported | 5 | 3 |
+| 22034645 | Papandreou 2012 | mediterranean-diet | 900 | 40 | 4 | 3 |
+| 22267420 | Rechciński 2012 | melatonin | 30 | 60 | 4 | 4 |
+| 22372405 | Jacobs 2012 | polyphenols | 24 | not reported | 3 | 3 |
+| 22541738 | Díaz-López 2012 | mediterranean-diet | 80 | not reported | 3 | 2 |
+| 22564993 | Bonanni 2012 | metformin | 100 | 200 | 4 | 5 |
+| 22652586 | Kuitunen 2012 | probiotics | 3 | not reported | 2 | 2 |
+| 22825497 | Hemsworth 2012 | probiotics | 64000 | 21 | 4 | 2 |
+| 23490255 | Liu 2015 | vitamin-b12 | 8000 | not reported | 5 | 3 |
+| 23636236 | Wadhwa 2013 | zinc | 370000 | 550 | 5 | 5 |
+| 23680708 | Dajani 2013 | probiotics | 100 | not reported | 3 | 2 |
+| 24229349 | Sánchez-Villegas 2013 | mediterranean-diet | 80 | not reported | 3 | 2 |
+| 24297945 | Rini 2014 | rapamycin | 400 | not reported | 4 | 2 |
+| 24299712 | Sanchez 2014 | probiotics | 3724 | not reported | 5 | 3 |
+| 24488080 | Dawson-Hughes 2014 | vitamin-d | 2 | 279 | 3 | 5 |
+| 24506910 | Maguire 2014 | vitamin-d | 750 | not reported | 4 | 2 |
+| 24916558 | Kendall 2014 | creatine | 28 | not reported | 3 | 3 |
+| 25005784 | Alves 2014 | magnesium | 2000 | not reported | 5 | 3 |
+| 25069991 | Harman 2014 | menopausal-hormone-therapy | 36 | 727 | 4 | 5 |
+| 25156453 | Ameye 2014 | menopausal-hormone-therapy | 100000 | not reported | 4 | 2 |
+| 25245226 | Oncel 2015 | probiotics | 150 | 300 | 3 | 4 |
+| 25306749 | Mkrtumian 2014 | metformin | 3 | not reported | 2 | 2 |
+| 25365612 | Fallah 2014 | melatonin | 8 | 60 | 2 | 3 |
+| 25369006 | Mostafavi 2014 | melatonin | 17 | 48 | 3 | 4 |
+| 25414155 | Lovshin 2015 | liraglutide | 3 | not reported | 3 | 3 |
+| 25706240 | Aroda 2015 | metformin | 10 | not reported | 3 | 3 |
+| 25721698 | Clarke 2015 | vitamin-d | 100 | not reported | 4 | 3 |
+| 25801871 | Pilz 2015 | vitamin-d | 100 | 200 | 4 | 5 |
+| 26280945 | Alharbi 2016 | polyphenols | 6 | not reported | 2 | 2 |
+| 26472263 | Çelik 2015 | cold-water-immersion | 72 | not reported | 2 | 1 |
+| 26709241 | Forrester 2016 | glutamine | 8 | 39 | 3 | 4 |
+| 26859091 | van den Berg 2016 | prebiotics | 24 | not reported | 3 | 3 |
+| 27168455 | Prodeus 2016 | probiotics | 300 | not reported | 5 | 3 |
+| 27217217 | Colgate 2016 | zinc | 3 | 700 | 2 | 4 |
+| 27255079 | Barthow 2016 | probiotics | 1 | 400 | 3 | 5 |
+| 27297848 | Delgado-Lista 2016 | mediterranean-diet | 7 | 1002 | 2 | 4 |
+| 27393520 | Owen 2016 | menopausal-hormone-therapy | 36 | not reported | 4 | 3 |
+| 27421538 | Henderson 2016 | menopausal-hormone-therapy | 6 | 567 | 3 | 5 |
+| 27621158 | Smith 2016 | probiotics | 650 | 1302 | 4 | 4 |
+| 27741153 | Del Piano 2016 | probiotics | 760000 | not reported | 4 | 2 |
+| 27819485 | Fristad 2019 | omega-3-fatty-acids | 12 | 72 | 2 | 3 |
+| 27825987 | Lefevre 2017 | probiotics | 40 | not reported | 4 | 3 |
+| 27931142 | Closa-Monasterolo 2017 | prebiotics | 5 | 22 | 3 | 3 |
+| 27935183 | Petrie 2017 | metformin | 500 | not reported | 5 | 3 |
+| 28027911 | Grübler 2018 | vitamin-d | 100 | 200 | 4 | 5 |
+| 28079729 | Grenov 2017 | probiotics | 200 | 400 | 4 | 4 |
+| 28106245 | Pasanisi 2018 | mediterranean-diet, metformin | 2000 | not reported | 5 | 3 |
+| 28193189 | Carlson 2017 | omega-3-fatty-acids | 900 | not reported | 5 | 3 |
+| 28633001 | Schubert 2017 | high-intensity-interval-training | 4 | 30 | 2 | 3 |
+| 28732480 | Crawley 2017 | metformin | 100 | not reported | 4 | 3 |
+| 29049303 | Assaf-Balut 2017 | mediterranean-diet | 500 | not reported | 4 | 2 |
+| 29316908 | Haroyan 2018 | curcumin | 12 | 201 | 3 | 5 |
+| 29793665 | Rodríguez-Morán 2018 | magnesium | 100 | 198 | 4 | 4 |
+| 30237505 | Bo 2018 | resveratrol | 500 | 192 | 5 | 4 |
+| 30656549 | Basturk 2020 | probiotics | 12 | not reported | 3 | 3 |
+| 30934881 | Lerchbaum 2019 | vitamin-d | 100 | 200 | 4 | 5 |
+| 31012497 | Ballin 2019 | high-intensity-interval-training | 2 | 77 | 2 | 3 |
+| 31525120 | Hassapidou 2020 | mediterranean-diet | 4500 | not reported | 4 | 2 |
+| 31559434 | Jennings 2020 | mediterranean-diet | 1 | 1294 | 2 | 4 |
+| 31608447 | Liu 2020 | curcumin | 24 | 16 | 2 | 2 |
+| 31637467 | Bremmell 2020 | omega-3-fatty-acids | 24 | not reported | 2 | 2 |
+| 31793486 | Ogbutor 2019 | grip-strength-training | 200 | 400 | 3 | 3 |
+| 31963708 | Hachem 2020 | omega-3-fatty-acids | 24 | not reported | 1 | 1 |
+| 32383748 | Freiberg 2020 | zinc | 15 | 254 | 3 | 5 |
+| 32439860 | Freedman 2020 | probiotics | 500000 | 816 | 4 | 4 |
+| 32441473 | Kushner 2020 | semaglutide | 5000 | not reported | 5 | 3 |
+| 32600858 | Turco 2021 | probiotics | 4 | 241 | 3 | 5 |
+| 32662862 | Marc 2020 | omega-3-fatty-acids | 800 | 461 | 5 | 5 |
+| 32756643 | Romão da Silva 2020 | probiotics | 2 | 40 | 3 | 4 |
+| 32880220 | Miller 2021 | menopausal-hormone-therapy | 3 | not reported | 3 | 3 |
+| 33232912 | van der Wurff 2020 | omega-3-fatty-acids | 12 | not reported | 3 | 3 |
+| 33507839 | Bartley 2021 | cold-water-immersion | 100 | 29 | 3 | 2 |
+| 33773565 | Ravi 2021 | metformin | 6 | 51 | 2 | 3 |
+| 33916192 | Cukrowska 2021 | probiotics | 918 | 151 | 5 | 4 |
+| 34004226 | Li 2021 | probiotics | 4 | not reported | 3 | 3 |
+| 34067524 | Murphy 2021 | magnesium | 300 | 19 | 3 | 1 |
+| 34427052 | Carreras-Badosa 2022 | metformin | 24 | 18 | 3 | 3 |
+| 34607196 | Pantzaris 2021 | omega-3-fatty-acids | 30 | 40 | 4 | 4 |
+| 34999679 | Zarin 2022 | probiotics | 250 | 500 | 5 | 5 |
+| 35065636 | Arabnezhad 2022 | curcumin | 3 | 76 | 3 | 4 |
+| 35285173 | Seino 2022 | liraglutide | 9 | 466 | 2 | 4 |
+| 35344191 | Stafford 2022 | semaglutide | 300 | not reported | 4 | 2 |
+| 35361440 | Djoussé 2022 | omega-3-fatty-acids | 69 | not reported | 4 | 3 |
+| 35871917 | Shafie 2022 | probiotics | 12 | 66 | 3 | 4 |
+| 36215226 | Jolliffe 2022 | vitamin-d | 1550 | 6200 | 3 | 3 |
+| 36725893 | Nuzhat 2023 | prebiotics, probiotics | 6 | 67 | 3 | 4 |
+| 36803360 | Umpreecha 2023 | cbd | 100 | not reported | 4 | 3 |
+| 36875472 | Yan 2023 | probiotics | 6 | 77 | 3 | 4 |
+| 36904299 | Peris-Martínez 2023 | omega-3-fatty-acids | 3 | 34 | 1 | 2 |
+| 37137616 | Kambale 2023 | probiotics | 200 | 400 | 4 | 4 |
+| 37355004 | Amminger 2024 | omega-3-fatty-acids | 25 | 233 | 3 | 5 |
+| 37543151 | Punukollu 2024 | ashwagandha | 500 | 48 | 5 | 4 |
+| 38384124 | Gao 2024 | glutamine | 100 | 300 | 4 | 5 |
+| 38431857 | Milgrom 2024 | mediterranean-diet, time-restricted-eating | 16 | 40 | 2 | 3 |
+| 38437855 | Kawahara 2024 | vitamin-d | 28 | 1094 | 3 | 5 |
+| 38589346 | Asghari 2024 | curcumin, omega-3-fatty-acids | 12 | 100 | 3 | 4 |
+| 38869264 | Elbakry 2024 | melatonin | 31 | 100 | 4 | 4 |
+| 38914124 | Mann 2024 | semaglutide | 550 | not reported | 5 | 3 |
+| 38931184 | Satyanarayana 2024 | vitamin-d | 3 | not reported | 2 | 2 |
+| 39151115 | Grimison 2024 | cbd | 250 | 147 | 5 | 4 |
+| 39189761 | Wyatt 2024 | vitamin-d | 12 | not reported | 3 | 3 |
+| 39286985 | Yang 2024 | prebiotics | 300 | 200 | 5 | 5 |
+| 39546036 | Sedighi 2024 | curcumin | 60 | 70 | 4 | 4 |
+| 39570992 | Gleason 2024 | menopausal-hormone-therapy | 48 | 275 | 4 | 5 |
+| 39922497 | Gold 2025 | vitamin-d | 50 | 25871 | 3 | 4 |
+| 40005000 | Anania 2025 | probiotics | 12 | not reported | 3 | 3 |
+| 40072608 | Rais 2025 | omega-3-fatty-acids | 800 | not reported | 5 | 3 |
+| 40412397 | Klingenberg 2025 | probiotics | 1000 | 2000 | 5 | 5 |
+| 40711960 | Eigl 2025 | metformin | 300 | 166 | 5 | 4 |
+| 40846590 | Rasmussen 2026 | cbd | 100 | 200 | 4 | 5 |
+| 40873122 | Lara 2025 | rhodiola-rosea | 5 | 18 | 3 | 3 |
+| 40966617 | Li 2025 | polyphenols | 65 | 598 | 4 | 5 |
+| 41296071 | Andrade-Platas 2025 | probiotics | 300 | 75 | 5 | 4 |
+| 41399984 | Wu 2026 | probiotics | 100 | not reported | 4 | 3 |
+| 42123439 | Yaikwawong 2026 | curcumin | 12 | 114 | 3 | 4 |
+| 42124006 | Goh 2026 | probiotics | 14 | 152 | 3 | 4 |
+| 42233552 | Tuttle 2026 | semaglutide | 2000 | not reported | 5 | 3 |
+| 42251202 | Parr 2026 | time-restricted-eating | 4 | not reported | 2 | 2 |
+| 42895923 | Paquin 2026 | mediterranean-diet | 80 | 200 | 3 | 4 |
+
+### 1.0.0 (2026-11-28)
+
+Initial release.
 
 ## Quick start
 
@@ -94,7 +322,7 @@ A PMID listed under two topics appears as two rows. To count papers instead of l
 | `year` | Publication year. |
 | `journal` | Journal, as the PubMed abbreviation. |
 | `design` | One of `RCT`, `Meta-analysis`, `Systematic review`, `Cohort`, `Non-randomized trial`, `Uncontrolled human study`. |
-| `n` | Number of participants, parsed from the abstract text. Blank when not stated. For reviews it is the total pooled participants when stated. |
+| `n` | Number of participants stated in the abstract (total randomized or enrolled where the abstract gives it). Blank when the abstract states no participant total. Never computed by summing arms. For reviews it is the total pooled participants when stated. |
 | `studies_pooled` | Number of studies pooled, parsed from the abstract. Mostly filled for meta-analyses. Blank when not stated or implausible. |
 | `score` | Study-design score, 1 to 5. |
 | `score_reason` | Code string showing how the score was reached, for example `RCT +blind +n200`. |
@@ -166,23 +394,24 @@ Among topics with at least 100 rows, the five highest and five lowest shares are
 
 | Topic | Rows | % scored 4-5 | Mean score |
 | --- | ---: | ---: | ---: |
-| semaglutide | 366 | 67.5 | 3.96 |
+| semaglutide | 366 | 66.4 | 3.94 |
 | vitamin-d | 1,777 | 64.2 | 3.78 |
-| liraglutide | 727 | 54.9 | 3.59 |
-| zinc | 720 | 54.7 | 3.61 |
+| liraglutide | 727 | 55.0 | 3.59 |
+| zinc | 720 | 54.9 | 3.61 |
 | probiotics | 3,524 | 54.5 | 3.56 |
 | ... | | | |
 | red-meat | 509 | 18.7 | 2.68 |
-| creatine | 479 | 17.5 | 3.03 |
+| creatine | 479 | 17.7 | 3.03 |
 | heart-rate-variability-biofeedback | 142 | 16.9 | 2.56 |
 | grip-strength-training | 122 | 12.3 | 2.43 |
-| cold-water-immersion | 187 | 10.7 | 2.16 |
+| cold-water-immersion | 187 | 10.7 | 2.15 |
 
 This table measures how strong the study designs are among what the wiki lists for each topic. It does not measure how well a supplement, drug or practice works. A topic can rank low here and still have consistent findings, or rank high and have mostly null results. Listing filters also differ by topic, so compare with care.
 
 ## Limitations
 
-- `n` and `studies_pooled` are parsed from abstract text by pattern matching and can be wrong. For example, a year or an age can be misread as a count.
+- `n` is read from abstracts by pattern matching. v1.0.0 had errors where a dose, duration, age or similar number was read as `n`. v1.0.1 corrects the 203 PMIDs that an audit flagged (round numbers, or numbers that appear only next to units). The `n` column has not been audited row by row beyond that, and an automated check suggests more rows may differ with a stricter extractor, so treat `n` as approximate and follow `pubmed_url` for the abstract.
+- `studies_pooled` is also parsed from abstract text by pattern matching and can be wrong.
 - 733 implausible `studies_pooled` values were blanked before release. One known error was corrected: PMID 40056718 (Bulman 2025) now shows 18 studies pooled.
 - The same PMID appears once per topic it is listed under, so there are 24,048 rows but 23,165 unique PMIDs.
 - Replication is not scored per study.
@@ -197,7 +426,7 @@ Abstracts and the wiki's one-line summaries of findings are deliberately left ou
 
 ## License and citation
 
-The data files (`studies.csv`, `studies.json`, `topics.csv`) are released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode). `build_dataset.py` is MIT-licensed. See `LICENSE`.
+The data files (`studies.csv`, `studies.json`, `topics.csv`) are released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode). `build_dataset.py` and `trial_n.py` are MIT-licensed. See `LICENSE`.
 
 Suggested citation:
 
